@@ -40,6 +40,12 @@ class WoWTables(WoWBuildUtils):
         else:
             raise AttributeError('Unknown product name')
 
+    def get_json(self, uri: str) -> dict:
+        url = '%s/%s' % (self.wow_tools_host, uri)
+        response = self.get(url)
+        response.raise_for_status()
+        return response.json()
+
     def select_build(self, branch=None):
         url = '%s/casc/switchProduct?product=%s' % (self.wow_tools_host, branch or self.branch)
         response = self.get(url)
@@ -55,8 +61,8 @@ class WoWTables(WoWBuildUtils):
             game, self.major = self.translate_build(game)
 
     def get_table_build(self, table):
-        response = self.get('%s/listfile/db2/%s/versions' % (self.wow_tools_host, table.lower()))
-        for build_info in response.json():
+        response = self.get_json('listfile/db2/%s/versions' % table.lower())
+        for build_info in response:
             build = build_info['item1']
             status = build_info['item2']
 
