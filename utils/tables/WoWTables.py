@@ -7,6 +7,7 @@ import warnings
 from pathlib import Path
 
 import requests
+from packaging.version import Version
 
 from . import WoWBuildUtils
 
@@ -96,8 +97,12 @@ class WoWTables(WoWBuildUtils):
             if self.locale != 'enUS' and status != 'CASC':
                 continue  # Localized data is only available from CASC
 
-            major = re.sub(r'(\d+)\..+', r'\1', build)
-            if int(major) == self.major:
+            build_obj = Version(build)
+            if self.game_version == 'forever' and build_obj.minor < 60:
+                continue
+            if self.game_version == 'classic' and build_obj.minor >= 60:
+                continue
+            if build_obj.major == self.major:
                 return build
         raise RuntimeError('No build found with major version %d' % self.major)
 
