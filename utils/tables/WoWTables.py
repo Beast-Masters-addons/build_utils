@@ -63,8 +63,8 @@ class WoWTables(WoWBuildUtils):
     def get_table_build(self, table):
         response = self.get_json('listfile/db2/%s/versions' % table.lower())
         for build_info in response:
-            build = build_info['item1']
-            status = build_info['item2']
+            build = build_info['Item1']
+            status = build_info['Item2']
 
             if self.locale != 'enUS' and status != 'CASC':
                 continue  # Localized data is only available from CASC
