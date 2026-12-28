@@ -15,6 +15,7 @@ class Wowhead(WoWBuildUtils):
         'wrath': 'wotlk',
         'cata': 'cata',
         'mists': 'mop-classic',
+        'forever': 'forever',
         'retail': ''
     }
 
