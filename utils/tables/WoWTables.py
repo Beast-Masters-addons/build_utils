@@ -62,6 +62,31 @@ class WoWTables(WoWBuildUtils):
         if game:
             game, self.major = self.translate_build(game)
 
+    @staticmethod
+    def convert_types(table_data):
+        """
+        Convert types in table data
+        """
+        data = []
+        for row in table_data:
+            row_out = {}
+            for field, value in row.items():
+                try:
+                    value = int(value)
+                except ValueError:
+                    pass
+
+                matches = re.match(r'(.+)\[(\d+)]$', field)
+                if matches:
+                    name, pos = matches.groups()
+                    row_out.setdefault(name, []).append(value)
+                    pass
+                else:
+                    row_out[field] = value
+
+            data.append(row_out)
+        return data
+
     def get_table_build(self, table):
         response = self.get_json('listfile/db2/%s/versions' % table.lower())
         for build_info in response:
