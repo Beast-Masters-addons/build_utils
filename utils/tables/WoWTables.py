@@ -27,6 +27,8 @@ class WoWTables(WoWBuildUtils):
     def translate_build(product):
         if product == 'classic':
             return 'wow_classic_era', 1
+        elif product == 'forever':
+            return 'wowf', 1
         elif product == 'bcc':
             return 'wow_anniversary', 2
         elif product == 'wrath':
