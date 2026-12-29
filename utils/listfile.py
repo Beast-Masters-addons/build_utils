@@ -22,7 +22,7 @@ def download_listfile(path: Path = None):
 
     with requests.get(url, stream=True, headers=headers) as response:
         if response.status_code == 304:
-            exit(0)
+            return 
         response.raise_for_status()
         with path.open('wb') as fp:
             for chunk in response.iter_content(chunk_size=8192):
