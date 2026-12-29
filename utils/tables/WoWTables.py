@@ -88,13 +88,13 @@ class WoWTables(WoWBuildUtils):
             data.append(row_out)
         return data
 
-    def get_table_build(self, table):
+    def get_table_build(self, table: str, locale: str):
         response = self.get_json('listfile/db2/%s/versions' % table.lower())
         for build_info in response:
             build = build_info['Item1']
             status = build_info['Item2']
 
-            if self.locale != 'enUS' and status != 'CASC':
+            if (locale or self.locale) != 'enUS' and status != 'CASC':
                 continue  # Localized data is only available from CASC
 
             build_obj = Version(build)
@@ -110,7 +110,7 @@ class WoWTables(WoWBuildUtils):
         if not locale:
             locale = self.locale
 
-        build = self.get_table_build(table)
+        build = self.get_table_build(table, locale)
         print('Get table %s for build %s' % (table, build))
         url = '%s/dbc/export/?name=%s&build=%s' % (self.wow_tools_host, table, build)
         if locale:
