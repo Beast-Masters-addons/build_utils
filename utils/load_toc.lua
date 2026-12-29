@@ -7,6 +7,13 @@ _G['AddonTable'] = {}
 -- Aliases required for LibStub
 _G.debugstack = debug.traceback
 _G.strmatch = string.match
+local game_version = os.getenv('GAME_VERSION')
+
+local game_translations = {
+    vanilla = 'classic',
+    standard = 'retail',
+    tbc = 'bcc',
+}
 
 local function read_xml(file_name)
     local files = {}
@@ -52,6 +59,7 @@ for line in io.lines(filename) do
     local path, basename = filename:match('(.+/)(.+toc)')
     local first = line:sub(1, 1)
     if first ~= '#' and line:len() > 1 then
+        local game_condition = line:match("^.*AllowLoadGameType (%a+).*$")
         line = line:gsub('\\', '/')
         line = line:gsub('lua.*', 'lua')
         line = line:gsub('xml.*', 'xml')
@@ -61,16 +69,21 @@ for line in io.lines(filename) do
         else
             file_path = line
         end
-        local extension = line:match("^.*%.(%a+)$")
+        if game_translations[game_condition] then
+            game_condition = game_translations[game_condition]
+        end
 
-        if extension == 'xml' then
-            local files_xml = read_xml(file_path)
-            for _, file in ipairs(files_xml) do
-                --print('File from XML: ' .. file)
-                load_file(file)
+        local extension = line:match("^.*%.(%a+)$")
+        if game_condition == nil or game_condition == game_version then
+            if extension == 'xml' then
+                local files_xml = read_xml(file_path)
+                for _, file in ipairs(files_xml) do
+                    --print('File from XML: ' .. file)
+                    load_file(file)
+                end
+            else
+                load_file(file_path)
             end
-        else
-            load_file(file_path)
         end
     end
 end
