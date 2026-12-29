@@ -88,7 +88,7 @@ class WoWTables(WoWBuildUtils):
             data.append(row_out)
         return data
 
-    def get_table_build(self, table: str, locale: str):
+    def get_table_build(self, table: str, locale: str = None):
         response = self.get_json('listfile/db2/%s/versions' % table.lower())
         for build_info in response:
             build = build_info['Item1']
@@ -147,7 +147,7 @@ class WowTablesCache(WoWTables):
         if not locale:
             locale = self.locale
 
-        build = self.get_table_build(table)
+        build = self.get_table_build(table, locale)
         cache_folder = self._cache_path.joinpath(locale, build)
         cache_file = cache_folder.joinpath(table).with_suffix('.pickle')
 
