@@ -1,20 +1,15 @@
+from functools import cached_property
+
 try:
-    from tables import WowTablesCache
+    from tables.helpers import WowTableHelpers
 except ImportError:
-    from .tables.WoWTables import WowTablesCache
+    from .tables.helpers import WowTableHelpers
 
 
-class BuildMapData(WowTablesCache):
+class BuildMapData(WowTableHelpers):
+    @cached_property
     def map_to_area(self):
-        table = self.get_db_table('uimapassignment')
-        maps = {}
-        for row in table:
-            # print(row['AreaID'], row['AreaID'] == 0)
-            area = int(row['AreaID'])
-            if area == 0:
-                continue
-            maps[int(row['UiMapID'])] = area
-        return maps
+        return {row['UiMapID']: row['AreaID'] for row in self.map_assignment}
 
     def map_info(self):
         table = self.get_db_table('uimap')
@@ -52,6 +47,6 @@ if __name__ == "__main__":
     build = BuildMapData()
     print('Game version', build.game_version)
 
-    build.save(build.map_to_area(), 'MapToZone')
+    build.save(build.map_to_area, 'MapToZone')
     build.save(build.map_info(), 'MapInfo')
     build.save(build.area_info(), 'AreaInfo')
