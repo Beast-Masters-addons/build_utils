@@ -1,4 +1,5 @@
 from functools import cached_property, cache
+from typing import Any
 
 from utils.tables.WoWTables import WowTablesCache
 
@@ -7,12 +8,16 @@ class WowTableHelpers(WowTablesCache):
     def table_list(self, table: str) -> list[dict]:
         return self.convert_types(self.get_db_table(table))
 
-    def table_dict(self, table: str, key: str = 'ID') -> dict[str, dict]:
+    def table_dict(self, table: str, key: str = 'ID') -> dict:
         return {row[key]: row for row in self.convert_types(self.get_db_table(table))}
 
     @cached_property
     def area(self):
         return self.table_dict('AreaTable')
+
+    @cached_property
+    def character_classes(self):
+        return self.table_list('ChrClasses')
 
     @cached_property
     def creature_families(self):
@@ -27,6 +32,10 @@ class WowTableHelpers(WowTablesCache):
         return self.table_dict('SkillLine')
 
     @cached_property
+    def skill_line_ability(self):
+        return self.table_list('SkillLineAbility')
+
+    @cached_property
     def spell(self) -> dict[int, dict]:
         return self.table_dict('Spell')
 
@@ -36,6 +45,14 @@ class WowTableHelpers(WowTablesCache):
         for row in self.table_list('SpellCategories'):
             categories.setdefault(row['SpellID'], []).append(row)
         return categories
+
+    @cached_property
+    def spell_class_options(self):
+        return self.table_dict('SpellClassOptions', 'SpellID')
+
+    @cached_property
+    def spell_levels(self) -> dict[int, dict[str, Any]]:
+        return self.table_dict('SpellLevels', 'SpellID')
 
     @cache
     def spell_misc(self, key='ID'):
