@@ -57,12 +57,14 @@ class WoWBuildUtils:
     def file_name(self, name, extension):
         return os.path.join(self.data_folder, '%s.%s' % (name, extension))
 
-    def save(self, data, name, save_lua=True, save_json=True):
+    def save(self, data, name, save_lua=True, save_json=True, comment: str = ''):
         if not os.path.exists(self.data_folder):
             os.makedirs(self.data_folder, exist_ok=True)
 
         if save_lua:
             with open(self.file_name(name, 'lua'), 'w', encoding="utf-8") as fp:
+                if comment:
+                    fp.write(f'---{comment}\n')
                 if type(data) == dict:
                     fp.write(build_lua_table(data, "_G['%s']" % name))
                 elif type(data) == list:
