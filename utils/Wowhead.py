@@ -85,12 +85,14 @@ class Wowhead(WoWBuildUtils):
 
     @staticmethod
     def get_list_view(response: requests.Response, list_id):
-        pattern = r"new Listview.+id: '%s'.+data:\s?(\[.+\])" % list_id
+        pattern = r'new Listview\(({.+id\W+[\'"]%s[\'"].+})' % list_id
         match = re.search(pattern, response.text)
         if not match:
             raise ValueError('No list with id %s' % list_id)
         try:
-            return Wowhead.js_array_to_json('const listview = ' + match[1], 'listview')
+            js = '''const Listview = {extraCols:{}};
+            const listview = ''' + match[1]
+            return Wowhead.js_array_to_json(js, 'listview')['data']
         except json.decoder.JSONDecodeError as e:
             print(match[1])
             raise e
