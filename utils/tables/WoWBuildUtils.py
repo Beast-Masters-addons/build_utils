@@ -25,6 +25,8 @@ class WoWBuildUtils:
         self.data_folder_override = data_folder
         self.user_agent = 'datagutten/WoWBuildUtils'
         self.select_game_version(game_version)
+        self.session = requests.session()
+        self.session.headers['User-Agent'] = self.user_agent
 
     def select_game_version(self, game_version: str):
         game_version_env = os.getenv('GAME_VERSION')

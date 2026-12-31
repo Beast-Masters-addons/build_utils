@@ -20,6 +20,10 @@ class Wowhead(WoWBuildUtils):
     }
 
     def query(self, url=None, game=None, element=None, key=None, uri=None):
+        url = self._get_url(url, game, element, key, uri)
+        return self.session.get(url)
+
+    def _get_url(self, url=None, game=None, element=None, key=None, uri=None):
         if not game:
             game = self.game_version or os.getenv('GAME_VERSION') or 'tbc'
 
@@ -39,7 +43,7 @@ class Wowhead(WoWBuildUtils):
 
             if uri:
                 url += uri
-        return super(Wowhead, self).get(url)
+        return url
 
     @staticmethod
     def clean_json(json_string):
