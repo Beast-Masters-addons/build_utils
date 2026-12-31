@@ -19,11 +19,11 @@ class Wowhead(WoWBuildUtils):
         'retail': ''
     }
 
-    def query(self, url=None, game=None, element=None, key=None, uri=None):
-        url = self._get_url(url, game, element, key, uri)
+    def query(self, url=None, game=None, element=None, key=None, language: str = None, uri=None):
+        url = self._get_url(url, game, element, key, language, uri)
         return self.session.get(url)
 
-    def _get_url(self, url=None, game=None, element=None, key=None, uri=None):
+    def _get_url(self, url=None, game=None, element=None, key=None, language: str = None, uri=None):
         if not game:
             game = self.game_version or os.getenv('GAME_VERSION') or 'tbc'
 
@@ -36,6 +36,8 @@ class Wowhead(WoWBuildUtils):
             url = 'https://www.wowhead.com'
             if domain != '':
                 url += '/%s' % domain
+            if language:
+                url += '/%s' % language
             if element and key:
                 url += '/%s=%d' % (element, key)
             elif element:
