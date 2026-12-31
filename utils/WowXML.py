@@ -15,5 +15,7 @@ class WowXML:
         return ElementTree.SubElement(self.ui, 'Include', {'file': file})
 
     def save(self, file):
+        ElementTree.indent(self.ui, space='    ')
         with open(file, 'wb') as fp:
-            fp.write(ElementTree.tostring(self.ui))
+            xml_string = ElementTree.tostring(self.ui)
+            fp.write(xml_string.replace(b" />", b"/>"))
