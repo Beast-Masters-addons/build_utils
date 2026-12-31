@@ -4,6 +4,7 @@ import re
 
 import requests
 
+import listfile
 from .build_lua_table import build_lua_list, build_lua_table
 
 
@@ -78,12 +79,7 @@ class WoWBuildUtils:
         Get art texture id mapped to file names
         :rtype: dict
         """
-        response = self.get('https://www.townlong-yak.com/framexml/live/Helix/ArtTextureID.lua/get',
-                            headers={
-                                'Referer': 'https://www.townlong-yak.com/framexml/live/Helix/ArtTextureID.lua'})
-        textures = {}
-        matches = re.finditer(r'\[([0-9]+)]="[\w/]+/([\w\s]+)"', response.text)
-        for match in matches:
-            file = match.group(2).lower()
-            textures[file] = int(match.group(1))
-        return textures
+        listfile.download_listfile()
+        icons = listfile.icons()
+        icons_reverse = {file: texture for texture, file in icons.items()}
+        return icons_reverse
