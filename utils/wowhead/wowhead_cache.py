@@ -1,6 +1,6 @@
 import requests_cache
 
-from Wowhead import Wowhead
+from ..Wowhead import Wowhead
 
 
 class WowheadCache(Wowhead):
